@@ -1,0 +1,57 @@
+model:
+  input_dim: 1
+  encoder_dim: 144
+  dropout_p: 0.1
+  head_num: 4
+  max_seq_len: 3000
+  factor: 2
+  block_num: 16
+  channels: 80
+  vocab_size: 1000
+  std: 0.001
+  pad_token_id: 0
+
+dataset:
+  train_path:
+    - "E:/Datasets/LibriSpeech/train-clean-360"
+    - "E:/Datasets/LibriSpeech/train-clean-100"
+    - "E:/Datasets/LibriSpeech/train-other-500"
+  test_path:
+    - "E:/Datasets/LibriSpeech/test-clean"
+  sample_rate: 16000
+  win_length_ms: 25
+  hop_length_ms: 10
+  n_mels: 80
+  n_fft: 1024
+  freq_mask_param: 27
+  p_s: 0.05
+  num_time_masks: 10
+
+tokenizer:
+  tokenizer_path: "tokenizer.json"
+  pretrained_tokenizer: False
+  save_tokenizer: true
+  pad_token: "[PAD]"
+  special_tokens:
+    - "[PAD]"
+    - "[UNK]"
+
+training:
+  batch_size: 64
+  monitor_steps: 320
+  warmup_steps: 10000
+  betas: [0.9, 0.98]
+  eps: 1e-9
+  weight_decay: 1e-4
+  blank_token: 1000
+  num_workers: 6
+  prefetch_factor: 2
+  epochs: 100
+  inter_loss_ratio: 0.3
+  return_intermediate: true
+  inter_block: 4
+  load_checkpoint_path: "load_checkpoint.pt"
+  checkpoint_path: "checkpoint"
+  half_precision: true
+  accumulation_steps: 2
+  retraining: false
