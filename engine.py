@@ -95,15 +95,15 @@ def test_step(model, test_dataloader, criterion, device, tokenizer, inter_loss_r
     with torch.no_grad():
         for i, (spectrograms, encodings, spectrogram_lengths) in enumerate(test_dataloader):
             spectrograms = torch.stack(spectrograms, dim=0).to(device)
+          
+            input_lengths = (torch.tensor(spectrogram_lengths)//4)-1
+            target_lengths = torch.tensor([len(encoding) for encoding in encodings])
 
             main_logits, inter_logits = model(spectrograms, input_lengths, return_intermediate, inter_block)
 
             outputs = torch.log_softmax(main_logits, dim=-1).permute(1,0,2)
             targets = torch.cat([torch.tensor(encoding.ids) for encoding in encodings]).to(device)
-
-            input_lengths = (torch.tensor(spectrogram_lengths)//4)-1
-            target_lengths = torch.tensor([len(encoding) for encoding in encodings])
-
+          
             loss = criterion(outputs, targets, input_lengths, target_lengths)
 
             if inter_logits is not None:
@@ -149,3 +149,4 @@ def train(model, epochs, start_epoch, train_dataloader, test_dataloader,
         if avg_test_loss<best_loss:
             best_loss = avg_test_loss
             save_checkpoint(model, optimizer, scheduler, scaler, epoch+1, best_loss, f"{checkpoint_path}_{epoch+1}.pt")
+
