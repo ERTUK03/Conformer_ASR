@@ -1,6 +1,6 @@
 # Conformer ASR
 
-A from-scratch PyTorch implementation of the [Conformer](https://arxiv.org/abs/2005.08100) architecture for Automatic Speech Recognition (ASR), trained with CTC loss on the LibriSpeech dataset.
+A from-scratch PyTorch implementation of the [Conformer](https://arxiv.org/abs/2005.08100) architecture for Automatic Speech Recognition, trained with CTC loss on the LibriSpeech dataset.
 
 The model combines convolutional subsampling, multi-headed self-attention with relative positional encoding, and depthwise convolution modules to capture both local and global dependencies in speech, following the original Conformer paper. Training also supports an auxiliary intermediate CTC loss for improved convergence.
 
@@ -51,24 +51,6 @@ Conformer_ASR/
         └── transpose.py               # Small tensor-transpose helper module
 ```
 
-## Requirements
-
-- Python 3.9+
-- PyTorch (with CUDA recommended for training)
-- torchaudio
-- [tokenizers](https://github.com/huggingface/tokenizers)
-- [jiwer](https://github.com/jitsi/jiwer) (WER/CER computation)
-- PyYAML
-- soundfile
-
-Install with:
-
-```bash
-pip install torch torchaudio tokenizers jiwer pyyaml soundfile
-```
-
-> No `requirements.txt` is included in the repository yet; install the packages above (matching your CUDA version for `torch`/`torchaudio`).
-
 ## Dataset
 
 The project is set up for [LibriSpeech](https://www.openslr.org/12), expecting FLAC audio files paired with LibriSpeech-style transcript files (`.trans.txt`) in the same directory tree. `dataset/utils.py::get_files` walks the given directories and separates `.flac` audio files from transcript files automatically.
@@ -114,7 +96,3 @@ Set `training.retraining: true` and `training.load_checkpoint_path` to a saved c
 - **Encoder**: a stack of `block_num` Conformer blocks, each composed of a feed-forward module, relative-position multi-head self-attention, a depthwise convolution module, and a second feed-forward module, with residual connections and layer normalization throughout.
 - **Output head**: a linear CTC projection over the vocabulary; the model can optionally emit an auxiliary intermediate CTC prediction from a configurable block (`training.inter_block`) to stabilize deeper training, weighted by `training.inter_loss_ratio`.
 - **Loss**: `torch.nn.CTCLoss`, decoded greedily with a custom CTC collapse (`utils.ctc_decode`) plus WordPiece cleanup (`utils.clean_wp`) for WER/CER scoring.
-
-## License
-
-No license file is currently included in the repository. Add one if you intend to share or reuse this code publicly.
